@@ -1,10 +1,15 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { releaseManifest } from './build/release-manifest'
 
 // 各页面从本地数据服务读取记录，入口位于 src/api/local-service.ts。
+// 发布到子路径时用 APP_BASE 指定前缀，例如：
+//   APP_BASE=/atlas/release-a/ npm run build
+// 命令行 --base 仍会覆盖这里的默认值。
 export default defineConfig({
-  plugins: [vue()],
+  base: process.env.APP_BASE || '/',
+  plugins: [vue(), releaseManifest()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

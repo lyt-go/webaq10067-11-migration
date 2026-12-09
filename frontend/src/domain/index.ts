@@ -14,6 +14,7 @@ import * as dom from './dom'
 import * as lazy from './lazy'
 import * as tree from './tree'
 import * as report from './report'
+import * as release from './release'
 import * as baseline from './baseline'
 import * as compare from './compare'
 
@@ -34,6 +35,7 @@ const DOMAINS = {
   lazy,
   tree,
   report,
+  release,
   baseline,
   compare,
 }

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "verify:release": "node scripts/verify-release.mjs",
+    "test:release": "esbuild scripts/release-flow.test.ts --bundle --platform=node --format=esm --alias:@=./src --outfile=node_modules/.cache/release-flow.test.mjs && node node_modules/.cache/release-flow.test.mjs"
   },
   "dependencies": {
     "vue": "^3.4.21",
@@ -15,9 +17,9 @@
   },
   "devDependencies": {
     "@types/node": "^20.11.30",
-    "@vitejs/plugin-vue": "^5.0.4",
+    "@vitejs/plugin-vue": "^5.2.0",
     "typescript": "^5.4.3",
-    "vite": "^5.2.6",
+    "vite": "^6.0.0",
     "vue-tsc": "^2.0.7"
   }
 }

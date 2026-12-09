@@ -92,10 +92,13 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
     { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "入口模块": "src/pages/User.ts", "移除导出": 65, "回收体积": "185KB", "登记编号": "TREE-0004", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "用户页摇树优化" },
   ],
   "report": [
-    { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "报告标题": "2025年11月性能月报", "覆盖版本": "1.2.x", "生成时刻": "2025-11-30", "登记编号": "REPO-0001", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "月度汇总" },
-    { "id": 2, "status": "待确认", "pending": true, "abnormal": true, "报告标题": "商品详情页性能专项", "覆盖版本": "1.2.1", "生成时刻": "2025-11-25", "登记编号": "REPO-0002", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "详情页异常分析" },
-    { "id": 3, "status": "已确认", "pending": false, "abnormal": false, "报告标题": "搜索功能性能优化报告", "覆盖版本": "1.3.0", "生成时刻": "2025-11-28", "登记编号": "REPO-0003", "负责人": "lisi", "生效版本": "1.3.0", "附注": "搜索优化对比" },
-    { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "报告标题": "静态页面性能基线报告", "覆盖版本": "1.3.0", "生成时刻": "2025-12-01", "登记编号": "REPO-0004", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "静态页基线建立" },
+    { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "报告标题": "2025年11月性能月报", "覆盖版本": "1.2.x", "生成时刻": "2025-11-30", "发布轮次": "", "复核清单": "", "登记编号": "REPO-0001", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "月度汇总" },
+    { "id": 2, "status": "待确认", "pending": true, "abnormal": true, "报告标题": "商品详情页性能专项", "覆盖版本": "1.2.1", "生成时刻": "2025-11-25", "发布轮次": "", "复核清单": "", "登记编号": "REPO-0002", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "详情页异常分析" },
+    { "id": 3, "status": "已确认", "pending": false, "abnormal": false, "报告标题": "搜索功能性能优化报告", "覆盖版本": "1.3.0", "生成时刻": "2025-11-28", "发布轮次": "release-a", "复核清单": "发布轮次=release-a；构建版本=1.3.0；发布前缀=/atlas/release-a/；入口地址=/atlas/release-a/index.html；资产清单=assets/index-Bk5R2mVp.js,assets/desk-Cv8Lq1Nw.js,assets/profile-Dx3Mn7Pz.js；同步时刻=2025-12-01T10:00:00.000Z", "登记编号": "REPO-0003", "负责人": "lisi", "生效版本": "1.3.0", "附注": "搜索优化对比" },
+    { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "报告标题": "静态页面性能基线报告", "覆盖版本": "1.3.0", "生成时刻": "2025-12-01", "发布轮次": "release-a", "复核清单": "发布轮次=release-a；构建版本=1.3.0；发布前缀=/atlas/release-a/；入口地址=/atlas/release-a/index.html；资产清单=assets/index-Bk5R2mVp.js,assets/desk-Cv8Lq1Nw.js,assets/profile-Dx3Mn7Pz.js；同步时刻=2025-12-01T10:00:00.000Z", "登记编号": "REPO-0004", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "静态页基线建立" },
+  ],
+  "release": [
+    { "id": 1, "status": "已发布", "pending": false, "abnormal": false, "发布轮次": "release-a", "构建版本": "1.3.0", "发布前缀": "/atlas/release-a/", "入口地址": "/atlas/release-a/index.html", "资产清单": "assets/index-Bk5R2mVp.js,assets/desk-Cv8Lq1Nw.js,assets/profile-Dx3Mn7Pz.js", "发布时刻": "2025-12-01", "登记编号": "RELE-0001", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "Vite 5.4.21 构建，图册剖面懒加载已核对" },
   ],
   "baseline": [
     { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "基线版本": "1.2.0", "测量指标": "FCP", "基线数值": "1500", "登记编号": "BASE-0001", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "FCP基线1500ms" },

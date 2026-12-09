@@ -2,6 +2,7 @@ import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
+import { versionCoveredByBuild } from '@/domain/release'
 
 const NEGATIVE_ACTIONS = ['撤回', '撤销', '作废', '拒绝', '驳回', '停用', '忽略', '下线', '回滚']
 
@@ -32,11 +33,10 @@ export function createEntry(key: string, values: Record<string, string>): Action
     return { ok: false, message: `校验失败：${missing.join('、')}` }
   }
   const crossIssues = domain.validateCrossModule ? domain.validateCrossModule(values) : []
-  if (crossIssues.length) {
-    const warnings = crossIssues.join('; ')
-    if (!warnings.includes('未找到')) {
-      return { ok: false, message: `跨模块校验警告：${warnings}` }
-    }
+  // 「未找到」类是软提示不阻断；其余（如轮次版本不一致）逐条判定，有一条即阻断
+  const blocking = crossIssues.filter((issue) => !issue.includes('未找到'))
+  if (blocking.length) {
+    return { ok: false, message: `跨模块校验警告：${blocking.join('; ')}` }
   }
   const rows = listRows(key)
   const id = Math.max(0, ...rows.map((row) => Number(row.id) || 0)) + 1
@@ -71,7 +71,8 @@ export function runAction(key: string, id: number, action: string): ActionResult
   const updated: EntryRow = {
     ...rows[index],
     status: target,
-    pending: target !== lastStatus && target !== '已确认',
+    // 已确认/已发布都是办结态，不再计入待处理
+    pending: target !== lastStatus && target !== '已确认' && target !== '已发布',
     abnormal: NEGATIVE_ACTIONS.some((verb) => action.startsWith(verb)),
   }
   const next = [...rows]
@@ -85,8 +86,46 @@ export function runAction(key: string, id: number, action: string): ActionResult
   if (key === 'bundle' && action === '确认捆包') {
     syncChunksOnBundleConfirm(updated)
   }
+  // 发布上线时把本轮构建结果同步到钉住该轮次的报告复核清单；
+  // 回滚只改轮次状态，不同步、不删行，旧报告仍按原轮次定位入口与资产证据
+  if (key === 'release' && action === '发布上线') {
+    const synced = syncReleaseToReports(updated)
+    if (synced > 0) {
+      return { ok: true, message: `${meta.entity}已${action}，当前状态「${target}」，已同步${synced}份性能报告的复核清单` }
+    }
+  }
 
   return { ok: true, message: `${meta.entity}已${action}，当前状态「${target}」` }
+}
+
+/** 复核清单快照：报告此后凭自身快照定位该轮次的入口与资产，不随之后的新发布或回滚改变。 */
+function buildChecklist(release: EntryRow): string {
+  return [
+    `发布轮次=${String(release['发布轮次'] || '')}`,
+    `构建版本=${String(release['构建版本'] || '')}`,
+    `发布前缀=${String(release['发布前缀'] || '')}`,
+    `入口地址=${String(release['入口地址'] || '')}`,
+    `资产清单=${String(release['资产清单'] || '')}`,
+    `同步时刻=${new Date().toISOString()}`,
+  ].join('；')
+}
+
+function syncReleaseToReports(release: EntryRow): number {
+  const round = String(release['发布轮次'] || '').trim()
+  const build = String(release['构建版本'] || '').trim()
+  if (!round) return 0
+  const reports = listRows('report')
+  let synced = 0
+  const next = reports.map((row) => {
+    // 只按报告自己钉住的轮次精确匹配，绝不改用"当前最新"或同名入口所在的轮次
+    if (String(row['发布轮次'] || '').trim() !== round) return row
+    // 覆盖版本与本轮构建版本不兼容的报告（如正在核对的新版报告）不登记到本轮
+    if (!versionCoveredByBuild(String(row['覆盖版本'] || ''), build)) return row
+    synced += 1
+    return { ...row, 复核清单: buildChecklist(release) }
+  })
+  if (synced > 0) saveRows('report', next)
+  return synced
 }
 
 function syncBaselineOnProfileConfirm(profile: EntryRow): void {
